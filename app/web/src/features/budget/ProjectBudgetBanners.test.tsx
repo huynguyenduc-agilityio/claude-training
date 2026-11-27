@@ -51,11 +51,11 @@ describe('ProjectBudgetBanners', () => {
       <ProjectBudgetBanners
         state={{
           status: 'ready',
-          projects: [{ ...budgetEntry('code-review', 10, 8.19, 81, 'warning'), ratio: 0.8199 }],
+          projects: [{ ...budgetEntry('code-review', 10, 8.19, 79, 'warning'), ratio: 0.8199 }],
         }}
       />,
     )
-    expect(screen.getByRole('alert').textContent).toContain('(81%)')
+    expect(screen.getByRole('alert').textContent).toContain('(79%)')
   })
 
   it('renders banners in the order exceeded first, higher share first', () => {

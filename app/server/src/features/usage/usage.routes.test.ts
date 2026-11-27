@@ -1,5 +1,5 @@
 import type { AddressInfo } from 'node:net'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../../app.ts'
 import type { AppConfig } from '../../config.ts'
 import { openDatabase } from '../../shared/db.ts'
@@ -21,15 +21,16 @@ const config: AppConfig = {
 describe('POST /api/usage', () => {
   let server: ReturnType<ReturnType<typeof createApp>['listen']>
   let baseUrl: string
-  const repository = createUsageRepository(openDatabase(':memory:'))
+  let repository: ReturnType<typeof createUsageRepository>
 
-  beforeAll(async () => {
+  beforeEach(async () => {
+    repository = createUsageRepository(openDatabase(':memory:'))
     server = createApp({ repository, pricing, config }).listen(0)
     await new Promise((resolve) => server.once('listening', resolve))
     baseUrl = `http://localhost:${(server.address() as AddressInfo).port}`
   })
 
-  afterAll(() => {
+  afterEach(() => {
     server.close()
   })
 
@@ -114,7 +115,6 @@ describe('POST /api/usage', () => {
     expect(repository.listAll()).toMatchObject([{ inputTokens: Number.MAX_SAFE_INTEGER }])
   })
 
-  // Kept last: the test above expects the repository to hold exactly one record.
   it.each(['.', '..'])(
     'rejects the project %j with 400 and saves nothing (EXP-115 scenario 2)',
     async (project) => {

@@ -39,7 +39,7 @@ export interface FakeApiOptions {
   /** One handler per call of `/api/project-budgets`; the last one repeats. */
   budgets: Array<() => Promise<Response> | Response>
   summary?: (month: string) => Promise<Response> | Response
-  /** Handles `PUT` and `DELETE` on `/api/project-budgets/<project>`. */
+  /** Handles `PUT` and `DELETE` on `/api/project-budgets/<project>`; without it those calls throw. */
   mutation?: (request: { method: string; url: string; body: unknown }) => Promise<Response> | Response
 }
 
@@ -52,9 +52,11 @@ export const stubApi = (options: FakeApiOptions): string[] => {
     vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
       const url = String(input)
       calls.push(`${init?.method ?? 'GET'} ${url}`)
-      if (url.startsWith('/api/project-budgets/') && options.mutation) {
+      if (url.startsWith('/api/project-budgets/')) {
+        const method = init?.method ?? 'GET'
+        if (!options.mutation) throw new Error(`Unexpected mutation: ${method} ${url}`)
         const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined
-        return options.mutation({ method: init?.method ?? 'GET', url, body })
+        return options.mutation({ method, url, body })
       }
       if (url.startsWith('/api/project-budgets')) {
         const handler = options.budgets[Math.min(budgetCalls, options.budgets.length - 1)]

@@ -75,13 +75,13 @@
 | B-15 | rule | edge | Banners shown | Add a record | Page shows "Loading…" as today; banners return when both loads finish |
 | B-12 | rule | negative | Banners shown | Reload fails | Same as B-09 |
 | B-13 | rule | negative | Summary request fails | Open | No banners and no budgets error line |
-| B-14 | rule | data | API returns `percent` 81 for ratio 0.8199 | Open | Banner shows 81%, the API value |
+| B-14 | rule | data | API returns `percent` 79 for ratio 0.8199 | Open | Banner shows 79%, the API value (not 81, which `Math.floor(ratio * 100)` would give) |
 
 ## Form: EXP-114
 
 | ID | Criterion | Type | Given | Action | Expected |
 |---|---|---|---|---|---|
-| F-01 | sc 1 | happy | Three projects, `code-review` budget 10 | Open | Section "Project budgets", rows in API order, field `10` with "$10.00" next to it; others empty with "No budget" |
+| F-01 | sc 1 | happy | Three projects, `code-review` budget 10; API order `support-bot`, `B`, `a` is checked on a separate fixture | Open | Section "Project budgets", rows in API order (`support-bot`, `B`, `a`, not sorted), field `10` with "$10.00" next to it; others empty with "No budget" |
 | F-02 | sc 2 | happy | `docs-search` no budget | Type 15, Save | "Saved"; field `15`, "$15.00"; banners reload |
 | F-03 | sc 3 | happy | Budget 10 | Type 7.5, Save | "Saved"; `7.5`, "$7.50" |
 | F-04 | sc 4 | happy | Budget 10 | Remove | "No budget", empty field, no message; banners reload |
