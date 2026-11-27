@@ -13,8 +13,11 @@ const toNumber = (value: string | undefined, fallback: number, name: string): nu
   return parsed
 }
 
+// API_PORT wins; PORT is what hosting platforms such as Railway set
+const portSource = (env: NodeJS.ProcessEnv) => (env.API_PORT ? 'API_PORT' : 'PORT')
+
 export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => ({
-  port: toNumber(env.API_PORT, 4000, 'API_PORT'),
+  port: toNumber(env[portSource(env)], 4000, portSource(env)),
   dbPath: env.DB_PATH || 'data/usage.db',
   timeZone: env.APP_TIMEZONE || 'Asia/Ho_Chi_Minh',
   monthlyBudgetUsd: toNumber(env.MONTHLY_BUDGET_USD, 30, 'MONTHLY_BUDGET_USD'),
