@@ -19,6 +19,8 @@ Tickets for the AI Usage & Cost Tracker. One file per ticket, named `EXP-1XX.md`
 | [EXP-113](EXP-113.md) | Feature | Show a banner for each project that is near or over its budget | Done |
 | [EXP-114](EXP-114.md) | Feature | Set and remove project budgets from the dashboard | Done |
 | [EXP-115](EXP-115.md) | Bug | Fix project budget edge cases found in the Day 14 review | Done |
+| [EXP-116](EXP-116.md) | Feature | Deploy the tracker as one Railway service for the Day 15 demo | Done |
+| [EXP-117](EXP-117.md) | Bug | Make the project budget tests able to catch the bugs they name | Open |
 
 ## Template
 

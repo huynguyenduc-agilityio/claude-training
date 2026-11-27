@@ -17,6 +17,8 @@ interface Deps {
   notifyBudget?: NotifyBudget
   /** Where project budgets are kept. Defaults to a private in-memory store. */
   projectBudgets?: ProjectBudgetRepository
+  /** Folder with the built dashboard. When set, it is served after the API routes. */
+  webDistDir?: string
 }
 
 const handleErrors: ErrorRequestHandler = (error, _req, res, _next) => {
@@ -50,6 +52,8 @@ export const createApp = (deps: Deps) => {
         deps.projectBudgets ?? createProjectBudgetRepository(openDatabase(':memory:')),
     }),
   )
+
+  if (deps.webDistDir) app.use(express.static(deps.webDistDir))
 
   app.use(handleErrors)
   return app
