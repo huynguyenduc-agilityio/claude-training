@@ -41,17 +41,29 @@ monthly budget. All values have defaults.
 One Railway service runs the API and the built dashboard on one port. The app has no login, so anyone
 with the URL can read and add records: **delete the service right after the demo.**
 
-1. Create a Railway project from the GitHub repo. `railway.json` sets the build command
-   (`pnpm build`), the start command, the health check on `/api/health` and restart on failure.
-2. Add a volume mounted at `/data`.
-3. Set the variables:
-   - `DB_PATH=/data/usage.db` (required, so the data survives a redeploy)
-   - `APP_TIMEZONE` (optional, default `Asia/Ho_Chi_Minh`)
-   - No webhook variable is needed. Railway sets `PORT` itself; the API reads it when `API_PORT` is not set.
-4. Generate a public domain for the service.
+Railway no longer reads config files (Config as Code) for new services, so every setting is entered in
+the service's dashboard:
 
-The start command runs `pnpm seed` only when the file at `DB_PATH` does not exist yet, then `pnpm start`.
-A redeploy keeps the records entered during the demo.
+1. Create a Railway project from the GitHub repo. If Railway proposes one service per app folder
+   (`web`, `server`), keep one service and delete the other.
+2. In the service's **Settings**:
+
+   | Setting | Value |
+   |---|---|
+   | Root Directory | empty (repo root) |
+   | Build Command | `pnpm build` |
+   | Start Command | `sh -c '[ -f "$DB_PATH" ] \|\| pnpm seed; pnpm start'` |
+   | Healthcheck Path | `/api/health` |
+   | Watch Paths | none |
+
+3. In **Variables**, set `DB_PATH=/data/usage.db`. `APP_TIMEZONE` is optional (default
+   `Asia/Ho_Chi_Minh`). No webhook variable is needed. Railway sets `PORT` itself; the API reads it
+   when `API_PORT` is not set.
+4. Attach a volume mounted at `/data`, so the data survives a redeploy.
+5. Deploy, then **Settings > Networking > Generate Domain** with target port `8080`.
+
+The start command runs `pnpm seed` only when the file at `DB_PATH` does not exist yet, then
+`pnpm start`. The seed ends on 2026-10-19, so later months start empty.
 
 To try the production path locally, run `pnpm build`, start the API with `API_PORT=4100` and `DB_PATH`
 set to a temporary file, and open http://localhost:4100/.
