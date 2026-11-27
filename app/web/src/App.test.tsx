@@ -232,7 +232,7 @@ describe('App project budgets form', () => {
       ],
       mutation: ({ method, url, body }) => {
         requests.push(`${method} ${url} ${JSON.stringify(body)}`)
-        return json(warning)
+        return json(budgetEntry('code-review', 7.5, 8.12, 108, 'exceeded'))
       },
     })
     render(<App />)
@@ -279,7 +279,7 @@ describe('App project budgets form', () => {
     const reload = slow()
     stubApi({
       budgets: [() => json({ month: thisMonth(), projects: [warning] }), () => reload.promise],
-      mutation: () => json(warning),
+      mutation: () => json(budgetEntry('code-review', 15, 8.12, 54, 'ok')),
     })
     render(<App />)
     await screen.findByText(/Budget warning for code-review/)

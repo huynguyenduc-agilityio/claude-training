@@ -18,6 +18,10 @@ const docsSearch = budgetEntry('docs-search', null, 1.2, null, 'none')
 const supportBot = budgetEntry('support-bot', null, 0, null, 'none')
 const threeProjects = [codeReview, docsSearch, supportBot]
 
+/** The reply the real API gives to a PUT: the budget that was sent. */
+const sentBudget = (project: string, body: unknown): ProjectBudget =>
+  budgetEntry(project, (body as { budgetUsd: number }).budgetUsd, 1, null, 'ok')
+
 const dataFor = (projects: ProjectBudget[]): ProjectBudgets => ({ month: thisMonth(), projects })
 
 /** Holds the section state like `useProjectBudgets` does, with a scripted `refresh`. */
@@ -74,10 +78,16 @@ const renderReady = (
 
 describe('rendering', () => {
   it('lists one row per project in the API order with its spending and budget (F-01)', () => {
-    renderReady()
+    // An order the section would not choose itself: not by name, not case-insensitive.
+    const { unmount } = renderReady({
+      projects: [supportBot, budgetEntry('B', null, 0, null, 'none'), budgetEntry('a', null, 0, null, 'none')],
+    })
     expect(screen.getByRole('heading', { name: 'Project budgets' })).not.toBeNull()
     const names = screen.getAllByRole('form').map((form) => form.getAttribute('aria-label'))
-    expect(names).toEqual(['code-review', 'docs-search', 'support-bot'])
+    expect(names).toEqual(['support-bot', 'B', 'a'])
+    unmount()
+
+    renderReady()
 
     expect(row('code-review').getByText('Spent this month: $8.12')).not.toBeNull()
     expect(field('code-review').value).toBe('10')
@@ -177,7 +187,7 @@ describe('Save', () => {
       budgets: [],
       mutation: ({ method, url, body }) => {
         requests.push({ method, url, body })
-        return json(docsSearch)
+        return json(sentBudget('docs-search', body))
       },
     })
     const onRefresh = vi.fn(async () =>
@@ -199,7 +209,7 @@ describe('Save', () => {
   })
 
   it('changes a budget (F-03)', async () => {
-    stubApi({ budgets: [], mutation: () => json(codeReview) })
+    stubApi({ budgets: [], mutation: ({ body }) => json(sentBudget('code-review', body)) })
     renderReady({
       onRefresh: async () =>
         dataFor([budgetEntry('code-review', 7.5, 8.12, 108, 'exceeded'), docsSearch, supportBot]),
@@ -214,7 +224,7 @@ describe('Save', () => {
   })
 
   it('keeps the typed text until the reload answers, then shows the API value (F-17)', async () => {
-    stubApi({ budgets: [], mutation: () => json(docsSearch) })
+    stubApi({ budgets: [], mutation: ({ body }) => json(sentBudget('docs-search', body)) })
     let release: (data: ProjectBudgets | null) => void = () => {}
     renderReady({ onRefresh: () => new Promise((resolve) => (release = resolve)) })
 
@@ -235,7 +245,7 @@ describe('Save', () => {
       budgets: [],
       mutation: ({ body }) => {
         bodies.push(body)
-        return json(codeReview)
+        return json(sentBudget('code-review', body))
       },
     })
     renderReady({ onRefresh: async () => dataFor(threeProjects) })
@@ -305,7 +315,7 @@ describe('Save', () => {
       budgets: [],
       mutation: ({ body }) => {
         bodies.push(body)
-        return json(codeReview)
+        return json(sentBudget('code-review', body))
       },
     })
     renderReady({ onRefresh: async () => dataFor(threeProjects) })
@@ -375,7 +385,7 @@ describe('Save', () => {
   })
 
   it('clears "Saved" when the field is edited (F-20)', async () => {
-    stubApi({ budgets: [], mutation: () => json(codeReview) })
+    stubApi({ budgets: [], mutation: ({ body }) => json(sentBudget('code-review', body)) })
     renderReady({ onRefresh: async () => dataFor(threeProjects) })
 
     save('code-review')
@@ -387,10 +397,10 @@ describe('Save', () => {
   it('leaves the other rows alone: typed text and message stay (F-17)', async () => {
     stubApi({
       budgets: [],
-      mutation: ({ url }) =>
+      mutation: ({ url, body }) =>
         url.endsWith('/docs-search')
           ? json({ error: 'budgetUsd must be greater than 0' }, 400)
-          : json(codeReview),
+          : json(sentBudget('code-review', body)),
     })
     renderReady({
       onRefresh: async () =>
@@ -448,7 +458,7 @@ describe('Save', () => {
     await waitFor(() => expect(button('code-review', 'Save').disabled).toBe(true))
     typeIn('code-review', '20')
 
-    release(json(codeReview))
+    release(json(budgetEntry('code-review', 15, 1, null, 'ok')))
     await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(row('code-review').getByText('$15.00')).not.toBeNull())
     expect(field('code-review').value).toBe('20')

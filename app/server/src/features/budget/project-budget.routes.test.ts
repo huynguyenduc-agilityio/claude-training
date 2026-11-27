@@ -42,6 +42,7 @@ const databases: DatabaseSync[] = []
 afterEach(() => {
   for (const server of servers.splice(0)) server.close()
   for (const db of databases.splice(0)) db.close()
+  vi.restoreAllMocks()
 })
 
 const listen = async (app: ReturnType<typeof createApp>) => {
@@ -315,7 +316,6 @@ describe('PUT /api/project-budgets/:project', () => {
 
     expect(response.status).toBe(500)
     expect(await response.json()).toEqual({ error: 'Internal server error' })
-    consoleError.mockRestore()
   })
 
   it('ignores fields other than budgetUsd (A-22)', async () => {
@@ -362,6 +362,12 @@ describe('PUT /api/project-budgets/:project', () => {
       const response = await api.put(project, { budgetUsd: 7 })
       expect(response.status).toBe(200)
       expect((await response.json()).project).toBe(project)
+    }
+
+    for (const project of ['search, v2', 'say "hi"', 'a b']) {
+      const response = await api.del(project)
+      expect(response.status).toBe(204)
+      expect((await api.entry(project)).budget).toBeNull()
     }
   })
 
@@ -459,6 +465,5 @@ describe('the company-wide budget (R7, A-29)', () => {
     expect(after).toEqual(before)
     expect(notifyBudget).not.toHaveBeenCalled()
     expect(log).not.toHaveBeenCalled()
-    log.mockRestore()
   })
 })
