@@ -66,6 +66,9 @@ tagged and running somewhere real, and what the team learned becomes rules in th
   phone, signed in to the same account. Remote Control only sees sessions of that account.
 - The course asks to *approve and steer*: sending a task from the phone is steering; approving needs a
   task that triggers a permission prompt on the phone.
+- In Auto mode, or for a command already on the allow list (`Bash(pnpm test *)` here), no prompt
+  appears. Switch to Manual and ask for a command that is not allowed yet; pick "Allow", not "Always
+  allow".
 - Dispatch (phone-started Code sessions, push alerts) is listed for Pro/Max plans; Remote Control alone
   covers the demo.
 
