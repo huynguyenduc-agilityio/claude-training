@@ -11,8 +11,8 @@ the capstone on `main` at `a50af9f`: EXP-112 (!27), EXP-113 (!26), EXP-114 (!28)
   with role briefs; the owner concluded on every finding.
 - **Demo skipped for now.** The owner chose to postpone the 10-minute demo; the Railway service stays
   up until it happens.
-- **Remote Control, not Dispatch.** Steering from the phone was done; approving a permission prompt
-  from the phone is still to do.
+- **Remote Control, not Dispatch.** Both parts were done from the phone: steering on 2026-11-27 and
+  approving a permission prompt on 2026-11-30.
 - The course does not mention tickets, plans, `/ship-ticket` or lessons; those follow the repo's
   conventions.
 
@@ -57,6 +57,16 @@ Checks on the public URL: `/api/health` ok, dashboard with no console errors, Oc
 ($14.63). From the phone, a record (id 891) was added, the service redeployed, and the record read
 back: the volume keeps data.
 
+## Remote Control
+
+With `/rc` on, the phone steered the session on 2026-11-27 (add a record, redeploy, read it back). On
+2026-11-30 the approval part was done: the session was switched to Manual mode, and the phone asked for
+a command that is not on the allow list (`pnpm --filter server exec vitest run
+src/features/usage/cost.test.ts`, 8 tests pass). The first try with `pnpm test` showed no prompt,
+because `.claude/settings.local.json` already allows `Bash(pnpm test *)`. On the phone, "Always allow"
+was picked by mistake instead of "Allow"; no settings file holds the rule, so it appears to last only
+for that session.
+
 ## EXP-117: stronger tests
 
 [EXP-117](../../tickets/EXP-117.md), MR
@@ -98,7 +108,6 @@ I check Claude's work, lessons.
 ## Left
 
 - The 10-minute demo, then delete the Railway service.
-- Approve a permission prompt from the phone with `/rc` on.
 - Share the playbook, tick the Days 3, 6 and 11 checklists, mark Day 15 complete.
 
 ## Answers to the self-check
